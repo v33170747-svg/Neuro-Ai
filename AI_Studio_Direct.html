@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI Studio Direct</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #0e1015;
+            color: #f1f5f9;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+        header {
+            background-color: #171a23;
+            padding: 10px 12px;
+            border-bottom: 1px solid #2c3142;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .brand {
+            font-weight: bold;
+            font-size: 16px;
+            white-space: nowrap;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        select {
+            background-color: #222634;
+            color: #f1f5f9;
+            border: 1px solid #2c3142;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 13px;
+            max-width: 170px;
+        }
+        .btn-top {
+            background-color: #222634;
+            color: #f1f5f9;
+            border: 1px solid #2c3142;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .key-bar {
+            background-color: #131620;
+            padding: 10px 12px;
+            border-bottom: 1px solid #2c3142;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .key-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .key-input {
+            flex: 1;
+            min-width: 0;
+            background-color: #222634;
+            color: #ffffff;
+            border: 2px solid #3b82f6;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 15px;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        .btn-ok {
+            background-color: #10b981;
+            color: #052e16;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 16px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .key-status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #94a3b8;
+            gap: 8px;
+        }
+        .status-ok {
+            color: #34d399;
+            font-weight: bold;
+        }
+        .file-mode-label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        #chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .message {
+            max-width: 95%;
+            padding: 12px;
+            border-radius: 12px;
+            line-height: 1.45;
+            font-size: 15px;
+            word-wrap: break-word;
+        }
+        .message.user {
+            background-color: #3b82f6;
+            color: #ffffff;
+            align-self: flex-end;
+            white-space: pre-wrap;
+        }
+        .message.ai {
+            background-color: #171a23;
+            border: 1px solid #2c3142;
+            align-self: flex-start;
+            width: 100%;
+        }
+        .message.notice {
+            background-color: #292111;
+            border: 1px solid #f59e0b;
+            color: #fcd34d;
+            font-size: 13px;
+            text-align: center;
+            width: 100%;
+        }
+        .message.error {
+            background-color: #2a1215;
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            font-size: 14px;
+            width: 100%;
+        }
+        .msg-meta {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+        .user-att-img {
+            max-width: 180px;
+            max-height: 140px;
+            border-radius: 8px;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .user-att-chip {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            display: inline-block;
+            margin: 0 4px 6px 0;
+        }
+        .file-card {
+            margin: 10px 0;
+            background-color: #090a0e;
+            border: 1px solid #2c3142;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .file-card-header {
+            background-color: #161924;
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2c3142;
+            gap: 6px;
+        }
+        .file-info {
+            font-size: 12px;
+            font-weight: bold;
+            color: #e2e8f0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .file-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .action-btn {
+            background-color: #222634;
+            color: #f1f5f9;
+            border: 1px solid #2c3142;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .action-btn.download {
+            background-color: #10b981;
+            border-color: #10b981;
+            color: #052e16;
+            font-weight: bold;
+        }
+        pre {
+            padding: 10px;
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 13px;
+            color: #a5b4fc;
+            max-height: 300px;
+        }
+        code.inline-code {
+            background-color: #090a0e;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #93c5fd;
+        }
+        .ai-text p {
+            margin-bottom: 8px;
+        }
+        .ai-text p:last-child {
+            margin-bottom: 0;
+        }
+        .msg-footer {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #2c3142;
+            display: flex;
+            justify-content: flex-end;
+        }
+        #attachment-bar {
+            background-color: #171a23;
+            padding: 8px 12px 0 12px;
+            display: none;
+            flex-wrap: wrap;
+            gap: 6px;
+            border-top: 1px solid #2c3142;
+            flex-shrink: 0;
+        }
+        #attachment-bar.has-items {
+            display: flex;
+        }
+        .att-preview {
+            background-color: #222634;
+            border: 1px solid #2c3142;
+            border-radius: 8px;
+            padding: 5px 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            max-width: 190px;
+        }
+        .att-preview img {
+            width: 24px;
+            height: 24px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        .att-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .att-remove {
+            background: none;
+            border: none;
+            color: #ef4444;
+            font-weight: bold;
+            font-size: 16px;
+            padding: 0 4px;
+        }
+        .input-area {
+            background-color: #171a23;
+            padding: 10px 12px;
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+            flex-shrink: 0;
+        }
+        .attach-btn {
+            background-color: #222634;
+            color: #f1f5f9;
+            border: 1px solid #2c3142;
+            border-radius: 10px;
+            width: 46px;
+            height: 46px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        textarea {
+            flex: 1;
+            min-width: 0;
+            background-color: #222634;
+            color: #ffffff;
+            border: 1px solid #2c3142;
+            border-radius: 10px;
+            padding: 11px;
+            font-size: 15px;
+            resize: none;
+            max-height: 130px;
+            min-height: 46px;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        #send-btn {
+            background-color: #3b82f6;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            min-width: 54px;
+            height: 46px;
+            padding: 0 12px;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        #send-btn:disabled {
+            background-color: #334155;
+            color: #94a3b8;
+        }
+        .typing {
+            font-style: italic;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">⚡ AI Studio</div>
+    <div class="header-right">
+        <select id="model-selector" onchange="saveModelPref()">
+            <option value="auto">✨ Авто (по ключу)</option>
+            <optgroup label="Бесплатные OpenRouter (А–Я)">
+                <option value="deepseek/deepseek-chat:free">DeepSeek V3 (Free)</option>
+                <option value="deepseek/deepseek-r1:free">DeepSeek R1 (Free)</option>
+                <option value="google/gemini-2.0-flash-exp:free">Gemini 2.0 Flash (Free)</option>
+                <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B (Free)</option>
+                <option value="qwen/qwen-2.5-coder-32b-instruct:free">Qwen 2.5 Coder (Free)</option>
+            </optgroup>
+            <optgroup label="Платные модели (А–Я)">
+                <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+                <option value="deepseek/deepseek-chat">DeepSeek V3</option>
+                <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
+                <option value="openai/gpt-4o">GPT-4o</option>
+                <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
+            </optgroup>
+        </select>
+        <button type="button" class="btn-top" onclick="clearChat()">🗑️</button>
+    </div>
+</header>
+
+<div class="key-bar">
+    <div class="key-row">
+        <input type="text" id="api-key-input" class="key-input" placeholder="Вставьте API-ключ сюда..." oninput="onKeyChanged()" onchange="onKeyChanged()" onkeyup="onKeyChanged()" onpaste="setTimeout(onKeyChanged, 50)">
+        <button type="button" class="btn-ok" id="save-btn" onclick="confirmKey()">ОК</button>
+    </div>
+    <div class="key-status-row">
+        <span id="key-status">Ключ не введён</span>
+        <label class="file-mode-label">
+            <input type="checkbox" id="file-mode-checkbox" checked onchange="saveFileMode()">
+            <span>Генерация файлов</span>
+        </label>
+    </div>
+</div>
+
+<div id="chat-container">
+    <div class="message ai">
+        <div class="ai-text">
+            <p>Нажмите на синее поле сверху, вставьте ключ (долгим нажатием -> Вставить) и нажмите <b>ОК</b>.</p>
+            <p>Затем напишите сообщение снизу и нажмите синюю кнопку отправки <b>➤</b>.</p>
+        </div>
+    </div>
+</div>
+
+<div id="attachment-bar"></div>
+
+<div class="input-area">
+    <button type="button" class="attach-btn" onclick="openFilePicker()">📎</button>
+    <input type="file" id="file-input" multiple style="display: none;" onchange="handleFilesSelected(this)">
+    <textarea id="prompt-input" rows="1" placeholder="Введите запрос..." oninput="autoGrow(this)"></textarea>
+    <button type="button" id="send-btn" onclick="sendMessage()">➤</button>
+</div>
+
+<script>
+    var pendingFiles = [];
+    var conversationHistory = [];
+    var isSending = false;
+
+    var providerNames = {
+        openrouter: 'OpenRouter',
+        gemini: 'Google Gemini',
+        openai: 'OpenAI',
+        deepseek: 'DeepSeek',
+        anthropic: 'Claude'
+    };
+
+    var defaultModels = {
+        openrouter: 'deepseek/deepseek-chat:free',
+        gemini: 'gemini-2.0-flash',
+        openai: 'gpt-4o-mini',
+        deepseek: 'deepseek-chat',
+        anthropic: 'claude-3-5-sonnet-latest'
+    };
+
+    function safeSet(k, v) {
+        try { localStorage.setItem(k, v); } catch (e) {}
+    }
+
+    function safeGet(k) {
+        try { return localStorage.getItem(k) || ''; } catch (e) { return ''; }
+    }
+
+    function cleanKey(raw) {
+        if (!raw) return '';
+        return String(raw).replace(/\s+/g, '');
+    }
+
+    function detectProvider(key) {
+        var k = cleanKey(key);
+        if (!k) return null;
+        if (k.indexOf('sk-or-') === 0) return 'openrouter';
+        if (k.indexOf('AIza') === 0) return 'gemini';
+        if (k.indexOf('sk-ant-') === 0) return 'anthropic';
+        if (k.indexOf('sk-') === 0) return 'openai';
+        return 'openrouter';
+    }
+
+    function onKeyChanged() {
+        var inp = document.getElementById('api-key-input');
+        var statusEl = document.getElementById('key-status');
+        var k = cleanKey(inp.value);
+        if (!k) {
+            statusEl.textContent = 'Ключ не введён';
+            statusEl.className = '';
+            return;
+        }
+        safeSet('ai_key_v4', k);
+        var prov = detectProvider(k);
+        statusEl.textContent = '✓ Ключ принят (' + (providerNames[prov] || 'OpenRouter') + ', ' + k.length + ' симв.)';
+        statusEl.className = 'status-ok';
+    }
+
+    function confirmKey() {
+        var inp = document.getElementById('api-key-input');
+        var k = cleanKey(inp.value);
+        inp.value = k;
+        onKeyChanged();
+        var btn = document.getElementById('save-btn');
+        if (k) {
+            btn.textContent = '✓ Готово';
+            setTimeout(function() { btn.textContent = 'ОК'; }, 1500);
+        } else {
+            appendError('Поле ключа пустое. Нажмите на поле сверху и вставьте ключ.');
+            inp.focus();
+        }
+    }
+
+    function saveModelPref() {
+        var sel = document.getElementById('model-selector');
+        safeSet('ai_model_v4', sel.value);
+    }
+
+    function saveFileMode() {
+        var cb = document.getElementById('file-mode-checkbox');
+        safeSet('ai_fmode_v4', cb.checked ? '1' : '0');
+    }
+
+    function initApp() {
+        var savedKey = cleanKey(safeGet('ai_key_v4'));
+        if (savedKey) {
+            document.getElementById('api-key-input').value = savedKey;
+            onKeyChanged();
+        }
+        var savedModel = safeGet('ai_model_v4');
+        if (savedModel) {
+            document.getElementById('model-selector').value = savedModel;
+        }
+        var savedFm = safeGet('ai_fmode_v4');
+        if (savedFm === '0') {
+            document.getElementById('file-mode-checkbox').checked = false;
+        }
+    }
+
+    initApp();
+
+    function autoGrow(el) {
+        el.style.height = 'auto';
+        el.style.height = el.scrollHeight + 'px';
+    }
+
+    function openFilePicker() {
+        var fi = document.getElementById('file-input');
+        fi.click();
+    }
+
+    function handleFilesSelected(input) {
+        var files = input.files;
+        if (!files || !files.length) return;
+        for (var i = 0; i < files.length; i++) {
+            (function(file) {
+                var reader = new FileReader();
+                if (file.type && file.type.indexOf('image/') === 0) {
+                    reader.onload = function() {
+                        pendingFiles.push({
+                            name: file.name,
+                            type: 'image',
+                            mime: file.type,
+                            dataUrl: reader.result
+                        });
+                        renderAttachments();
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    reader.onload = function() {
+                        pendingFiles.push({
+                            name: file.name,
+                            type: 'text',
+                            content: reader.result
+                        });
+                        renderAttachments();
+                    };
+                    reader.onerror = function() {
+                        pendingFiles.push({
+                            name: file.name,
+                            type: 'text',
+                            content: '[Файл: ' + file.name + ']'
+                        });
+                        renderAttachments();
+                    };
+                    reader.readAsText(file);
+                }
+            })(files[i]);
+        }
+        input.value = '';
+    }
+
+    function renderAttachments() {
+        var bar = document.getElementById('attachment-bar');
+        bar.innerHTML = '';
+        if (pendingFiles.length === 0) {
+            bar.className = '';
+            return;
+        }
+        bar.className = 'has-items';
+        for (var i = 0; i < pendingFiles.length; i++) {
+            (function(idx) {
+                var f = pendingFiles[idx];
+                var chip = document.createElement('div');
+                chip.className = 'att-preview';
+                if (f.type === 'image') {
+                    var img = document.createElement('img');
+                    img.src = f.dataUrl;
+                    chip.appendChild(img);
+                } else {
+                    var ic = document.createElement('span');
+                    ic.textContent = '📄';
+                    chip.appendChild(ic);
+                }
+                var nm = document.createElement('span');
+                nm.className = 'att-name';
+                nm.textContent = f.name;
+                chip.appendChild(nm);
+
+                var rm = document.createElement('button');
+                rm.type = 'button';
+                rm.className = 'att-remove';
+                rm.textContent = '×';
+                rm.onclick = function() {
+                    pendingFiles.splice(idx, 1);
+                    renderAttachments();
+                };
+                chip.appendChild(rm);
+                bar.appendChild(chip);
+            })(i);
+        }
+    }
+
+    function clearChat() {
+        conversationHistory = [];
+        pendingFiles = [];
+        renderAttachments();
+        document.getElementById('chat-container').innerHTML = '';
+        appendNotice('Чат очищен.');
+    }
+
+    function scrollToBottom() {
+        var c = document.getElementById('chat-container');
+        c.scrollTop = c.scrollHeight;
+    }
+
+    function appendNotice(text) {
+        var div = document.createElement('div');
+        div.className = 'message notice';
+        div.textContent = text;
+        document.getElementById('chat-container').appendChild(div);
+        scrollToBottom();
+    }
+
+    function appendError(text) {
+        var div = document.createElement('div');
+        div.className = 'message error';
+        div.textContent = 'Ошибка: ' + text;
+        document.getElementById('chat-container').appendChild(div);
+        scrollToBottom();
+    }
+
+    function resolveConfig(apiKey) {
+        var prov = detectProvider(apiKey);
+        var selected = document.getElementById('model-selector').value;
+        var model = selected;
+        var notice = null;
+
+        if (selected === 'auto') {
+            model = defaultModels[prov];
+        } else if (prov === 'gemini') {
+            if (selected.indexOf('gemini') === -1) {
+                notice = 'Ключ от Gemini — запущена ' + defaultModels.gemini;
+                model = defaultModels.gemini;
+            } else {
+                model = 'gemini-2.0-flash';
+            }
+        } else if (prov === 'openai') {
+            if (selected.indexOf('gpt') === -1) {
+                notice = 'Ключ от OpenAI — запущена ' + defaultModels.openai;
+                model = defaultModels.openai;
+            } else {
+                model = selected.replace('openai/', '').replace(':free', '');
+            }
+        } else if (prov === 'deepseek') {
+            if (selected.indexOf('deepseek') === -1) {
+                notice = 'Ключ от DeepSeek — запущена ' + defaultModels.deepseek;
+                model = defaultModels.deepseek;
+            } else {
+                model = selected.indexOf('r1') !== -1 ? 'deepseek-reasoner' : 'deepseek-chat';
+            }
+        } else if (prov === 'anthropic') {
+            if (selected.indexOf('claude') === -1) {
+                notice = 'Ключ от Anthropic — запущена ' + defaultModels.anthropic;
+                model = defaultModels.anthropic;
+            } else {
+                model = 'claude-3-5-sonnet-latest';
+            }
+        }
+        return { prov: prov, model: model, notice: notice };
+    }
+
+    function getSysPrompt() {
+        var cb = document.getElementById('file-mode-checkbox');
+        if (cb && cb.checked) {
+            return 'Ты опытный разработчик. Отвечай на русском языке. Когда создаёшь код, сайт или файл, пиши его целиком без сокращений внутри блока ```язык:имя_файла.расширение (например ```html:index.html).';
+        }
+        return 'Ты полезный ИИ-помощник. Отвечай на русском языке.';
+    }
+
+    function requestAI(prov, model, apiKey, history) {
+        var sysPrompt = getSysPrompt();
+
+        if (prov === 'gemini') {
+            var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(apiKey);
+            var contents = history.map(function(msg) {
+                var parts = [];
+                if (msg.text) parts.push({ text: msg.text });
+                if (msg.attachments) {
+                    msg.attachments.forEach(function(att) {
+                        if (att.type === 'image') {
+                            parts.push({
+                                inline_data: {
+                                    mime_type: att.mime,
+                                    data: att.dataUrl.split(',')[1]
+                                }
+                            });
+                        } else {
+                            parts.push({ text: '
+--- Файл: ' + att.name + ' ---
+' + att.content + '
+' });
+                        }
+                    });
+                }
+                return { role: msg.role === 'assistant' ? 'model' : 'user', parts: parts };
+            });
+
+            return fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    systemInstruction: { parts: [{ text: sysPrompt }] },
+                    contents: contents
+                })
+            }).then(function(res) {
+                return res.json().then(function(data) {
+                    if (!res.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + res.status));
+                    return (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts[0].text) || 'Пустой ответ.';
+                });
+            });
+        }
+
+        if (prov === 'anthropic') {
+            var msgs = history.map(function(msg) {
+                var arr = [];
+                if (msg.attachments) {
+                    msg.attachments.forEach(function(att) {
+                        if (att.type === 'image') {
+                            arr.push({
+                                type: 'image',
+                                source: {
+                                    type: 'base64',
+                                    media_type: att.mime,
+                                    data: att.dataUrl.split(',')[1]
+                                }
+                            });
+                        } else {
+                            arr.push({ type: 'text', text: 'Файл ' + att.name + ':
+' + att.content });
+                        }
+                    });
+                }
+                if (msg.text) arr.push({ type: 'text', text: msg.text });
+                return { role: msg.role, content: arr };
+            });
+
+            return fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': apiKey,
+                    'anthropic-version': '2023-06-01',
+                    'anthropic-dangerous-direct-browser-access': 'true'
+                },
+                body: JSON.stringify({
+                    model: model,
+                    max_tokens: 4096,
+                    system: sysPrompt,
+                    messages: msgs
+                })
+            }).then(function(res) {
+                return res.json().then(function(data) {
+                    if (!res.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + res.status));
+                    return (data.content && data.content[0] && data.content[0].text) || 'Пустой ответ.';
+                });
+            });
+        }
+
+        var endpoint = 'https://openrouter.ai/api/v1/chat/completions';
+        if (prov === 'openai') endpoint = 'https://api.openai.com/v1/chat/completions';
+        if (prov === 'deepseek') endpoint = 'https://api.deepseek.com/chat/completions';
+
+        var messages = [{ role: 'system', content: sysPrompt }];
+        history.forEach(function(msg) {
+            var hasImg = msg.attachments && msg.attachments.some(function(a) { return a.type === 'image'; });
+            if (hasImg && msg.role === 'user') {
+                var parts = [];
+                var txt = msg.text || '';
+                msg.attachments.forEach(function(att) {
+                    if (att.type === 'text') txt += '
+
+--- Файл: ' + att.name + ' ---
+' + att.content;
+                });
+                if (txt.trim()) parts.push({ type: 'text', text: txt });
+                msg.attachments.forEach(function(att) {
+                    if (att.type === 'image') parts.push({ type: 'image_url', image_url: { url: att.dataUrl } });
+                });
+                messages.push({ role: 'user', content: parts });
+            } else {
+                var fullTxt = msg.text || '';
+                if (msg.attachments) {
+                    msg.attachments.forEach(function(att) {
+                        if (att.type === 'text') fullTxt += '
+
+--- Файл: ' + att.name + ' ---
+' + att.content;
+                    });
+                }
+                messages.push({ role: msg.role, content: fullTxt });
+            }
+        });
+
+        var headers = {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + apiKey
+        };
+        if (prov === 'openrouter') {
+            headers['HTTP-Referer'] = 'https://localhost';
+            headers['X-Title'] = 'AI Studio';
+        }
+
+        return fetch(endpoint, {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify({ model: model, messages: messages })
+        }).then(function(res) {
+            return res.json().then(function(data) {
+                if (!res.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + res.status));
+                return (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || 'Пустой ответ.';
+            });
+        });
+    }
+
+    function renderAIResponse(rawText, provLabel, modelLabel) {
+        var box = document.createElement('div');
+        box.className = 'message ai';
+
+        var meta = document.createElement('div');
+        meta.className = 'msg-meta';
+        meta.textContent = '🤖 ' + provLabel + ' • ' + modelLabel;
+        box.appendChild(meta);
+
+        var body = document.createElement('div');
+        body.className = 'ai-text';
+
+        var regex = /```([a-zA-Z0-9_.:-]*)
+([\s\S]*?)```/g;
+        var lastIdx = 0;
+        var match;
+        var count = 1;
+
+        while ((match = regex.exec(rawText)) !== null) {
+            if (match.index > lastIdx) {
+                body.appendChild(renderTextPart(rawText.slice(lastIdx, match.index)));
+            }
+
+            var tag = match[1] || 'txt';
+            var code = match[2];
+            var fileName = '';
+            if (tag.indexOf(':') !== -1) {
+                fileName = tag.split(':')[1];
+            } else {
+                fileName = 'file_' + count + '.' + getExt(tag);
+                count++;
+            }
+
+            var card = document.createElement('div');
+            card.className = 'file-card';
+
+            var cHead = document.createElement('div');
+            cHead.className = 'file-card-header';
+
+            var info = document.createElement('div');
+            info.className = 'file-info';
+            info.textContent = '📦 ' + fileName;
+
+            var acts = document.createElement('div');
+            acts.className = 'file-actions';
+
+            var cpBtn = document.createElement('button');
+            cpBtn.type = 'button';
+            cpBtn.className = 'action-btn';
+            cpBtn.textContent = 'Копия';
+            (function(c, b) {
+                b.onclick = function() {
+                    if (navigator.clipboard) navigator.clipboard.writeText(c);
+                    b.textContent = '✓';
+                    setTimeout(function() { b.textContent = 'Копия'; }, 1500);
+                };
+            })(code, cpBtn);
+
+            var dlBtn = document.createElement('button');
+            dlBtn.type = 'button';
+            dlBtn.className = 'action-btn download';
+            dlBtn.textContent = '⬇ Скачать';
+            (function(c, fn) {
+                dlBtn.onclick = function() { downloadFile(c, fn); };
+            })(code, fileName);
+
+            acts.appendChild(cpBtn);
+            acts.appendChild(dlBtn);
+            cHead.appendChild(info);
+            cHead.appendChild(acts);
+
+            var pre = document.createElement('pre');
+            pre.textContent = code;
+
+            card.appendChild(cHead);
+            card.appendChild(pre);
+            body.appendChild(card);
+
+            lastIdx = regex.lastIndex;
+        }
+
+        if (lastIdx < rawText.length) {
+            body.appendChild(renderTextPart(rawText.slice(lastIdx)));
+        }
+
+        box.appendChild(body);
+
+        var footer = document.createElement('div');
+        footer.className = 'msg-footer';
+        var dlAll = document.createElement('button');
+        dlAll.type = 'button';
+        dlAll.className = 'action-btn';
+        dlAll.textContent = '📄 Скачать весь ответ (.txt)';
+        dlAll.onclick = function() { downloadFile(rawText, 'answer.txt'); };
+        footer.appendChild(dlAll);
+        box.appendChild(footer);
+
+        return box;
+    }
+
+    function renderTextPart(txt) {
+        var frag = document.createDocumentFragment();
+        var parts = txt.trim().split(/
+
++/);
+        parts.forEach(function(pText) {
+            if (!pText.trim()) return;
+            var p = document.createElement('p');
+            var safe = pText
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+                .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+                .replace(/
+/g, '<br>');
+            p.innerHTML = safe;
+            frag.appendChild(p);
+        });
+        return frag;
+    }
+
+    function getExt(lang) {
+        var m = {
+            html: 'html', javascript: 'js', js: 'js', python: 'py', py: 'py',
+            css: 'css', json: 'json', cpp: 'cpp', c: 'c', java: 'java',
+            php: 'php', xml: 'xml', svg: 'svg', md: 'md', sql: 'sql', sh: 'sh'
+        };
+        return m[lang.toLowerCase()] || 'txt';
+    }
+
+    function downloadFile(content, filename) {
+        var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function sendMessage() {
+        if (isSending) return;
+
+        var promptEl = document.getElementById('prompt-input');
+        var text = promptEl.value.trim();
+        if (!text && pendingFiles.length === 0) {
+            appendNotice('Введите текст сообщения или прикрепите файл.');
+            return;
+        }
+
+        var keyEl = document.getElementById('api-key-input');
+        var apiKey = cleanKey(keyEl.value) || cleanKey(safeGet('ai_key_v4'));
+
+        if (!apiKey) {
+            appendError('Ключ не найден. Вставьте ключ в синее поле сверху.');
+            keyEl.focus();
+            return;
+        }
+
+        keyEl.value = apiKey;
+        onKeyChanged();
+
+        var cfg = resolveConfig(apiKey);
+        if (cfg.notice) appendNotice(cfg.notice);
+
+        var chatEl = document.getElementById('chat-container');
+        var userDiv = document.createElement('div');
+        userDiv.className = 'message user';
+
+        if (pendingFiles.length > 0) {
+            pendingFiles.forEach(function(f) {
+                if (f.type === 'image') {
+                    var img = document.createElement('img');
+                    img.src = f.dataUrl;
+                    img.className = 'user-att-img';
+                    userDiv.appendChild(img);
+                } else {
+                    var chip = document.createElement('span');
+                    chip.className = 'user-att-chip';
+                    chip.textContent = '📎 ' + f.name;
+                    userDiv.appendChild(chip);
+                }
+            });
+        }
+
+        if (text) {
+            var tDiv = document.createElement('div');
+            tDiv.textContent = text;
+            userDiv.appendChild(tDiv);
+        }
+
+        chatEl.appendChild(userDiv);
+
+        var msgAttachments = pendingFiles.slice();
+        pendingFiles = [];
+        renderAttachments();
+        promptEl.value = '';
+        promptEl.style.height = 'auto';
+        scrollToBottom();
+
+        conversationHistory.push({
+            role: 'user',
+            text: text,
+            attachments: msgAttachments
+        });
+
+        var loadDiv = document.createElement('div');
+        loadDiv.className = 'message ai typing';
+        loadDiv.textContent = '⏳ ' + providerNames[cfg.prov] + ' (' + cfg.model + ') думает...';
+        chatEl.appendChild(loadDiv);
+        scrollToBottom();
+
+        isSending = true;
+        var sendBtn = document.getElementById('send-btn');
+        sendBtn.disabled = true;
+
+        requestAI(cfg.prov, cfg.model, apiKey, conversationHistory)
+            .then(function(reply) {
+                if (loadDiv.parentNode) chatEl.removeChild(loadDiv);
+                conversationHistory.push({ role: 'assistant', text: reply });
+                var aiCard = renderAIResponse(reply, providerNames[cfg.prov], cfg.model);
+                chatEl.appendChild(aiCard);
+            })
+            .catch(function(err) {
+                if (loadDiv.parentNode) chatEl.removeChild(loadDiv);
+                appendError(err.message || 'Сбой соединения с сервером.');
+                conversationHistory.pop();
+            })
+            .finally(function() {
+                isSending = false;
+                sendBtn.disabled = false;
+                scrollToBottom();
+            });
+    }
+</script>
+</body>
+</html>
